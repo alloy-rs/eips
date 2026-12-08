@@ -16,7 +16,7 @@ fn roundtrip<T: Serialize + DeserializeOwned + PartialEq + core::fmt::Debug>(val
 
 #[test]
 fn discriminants_use_quantities() {
-    for (i, mode) in [FrameMode::Default, FrameMode::Verify, FrameMode::Sender, FrameMode::Assert]
+    for (i, mode) in [FrameMode::Default, FrameMode::Verify, FrameMode::Sender, FrameMode::Proof]
         .into_iter()
         .enumerate()
     {

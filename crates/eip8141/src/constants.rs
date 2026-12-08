@@ -56,7 +56,7 @@ pub const SECP256K1_SIGNATURE_LENGTH: usize = 65;
 pub const P256_SIGNATURE_LENGTH: usize = 128;
 
 /// Maximum validation work for public mempool admission.
-pub const MAX_VERIFY_GAS: u64 = 300_000;
+pub const MAX_VERIFY_GAS: u64 = 100_000;
 
 /// Maximum state gas budget across a public-mempool validation prefix.
 pub const MAX_VERIFY_STATE_GAS: u64 = 500_000;
@@ -74,5 +74,28 @@ pub const APPROVE_SCOPE_MASK: u8 = 0x03;
 /// Atomic batch frame flag.
 pub const ATOMIC_BATCH_FLAG: u8 = 0x04;
 
-/// Mask of all currently defined frame flag bits.
+/// Mask of flag bits permitted on ordinary, non-proof frames.
 pub const FRAME_FLAGS_MASK: u8 = APPROVE_SCOPE_MASK | ATOMIC_BATCH_FLAG;
+
+/// Flags permitted on PROOF frames.
+pub const PROOF_FLAGS_MASK: u8 = 0;
+
+/// Byte length of the key and encoded message preceding a proof.
+pub const PROOF_CLAIM_LENGTH: usize = 64;
+
+/// Byte length of a leanSPHINCS public key.
+pub const LEANSPHINCS_PUBLIC_KEY_LENGTH: usize = 32;
+
+/// Byte length of a leanSPHINCS signature at the draft's pinned EthLib revision.
+pub const LEANSPHINCS_SIGNATURE_LENGTH: usize = 7_740;
+
+/// Provisional Bogotá Devnet 3 claim-only protocol verifier address.
+pub const SECP256K1_VERIFIER: Address =
+    Address::new(hex!("00000000000000000000000000000000000081a1"));
+
+/// Provisional Bogotá Devnet 3 claim-only protocol verifier address.
+pub const P256_VERIFIER: Address = Address::new(hex!("00000000000000000000000000000000000081a2"));
+
+/// Provisional Bogotá Devnet 3 claim-only protocol verifier address.
+pub const LEANSPHINCS_VERIFIER: Address =
+    Address::new(hex!("00000000000000000000000000000000000081a3"));
