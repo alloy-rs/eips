@@ -8,8 +8,7 @@
 //! prefix before executing a verifier, and trust a claim only after that call succeeds.
 //!
 //! Frame discriminants are decoded independently of fork activation. Consumers must select
-//! the active protocol before executing them. Legacy signature utilities remain available
-//! for older fixture formats; proof-frame transactions have no outer signature list.
+//! the active protocol before executing them.
 //!
 //! [EIP-8141]: https://eips.ethereum.org/EIPS/eip-8141
 //! [Hegotá devnet-0]: https://notes.ethereum.org/@ethpandaops/hegota-devnet-0
@@ -42,9 +41,6 @@ pub use frame::*;
 
 mod receipt;
 pub use receipt::*;
-
-mod signature;
-pub use signature::*;
 
 mod proof;
 pub use proof::*;

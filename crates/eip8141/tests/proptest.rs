@@ -1,7 +1,7 @@
 //! Generated round trips for EIP-8141 wire and serde representations.
 
 use alloy_eip8141::*;
-use alloy_primitives::{Address, B256, Bytes, U256};
+use alloy_primitives::{Address, Bytes, U256};
 use alloy_rlp::{Decodable, Encodable};
 use proptest::prelude::*;
 
@@ -25,15 +25,6 @@ fn frame_address() -> impl Strategy<Value = FrameAddress> {
     prop_oneof![Just(FrameAddress::Empty), address().prop_map(FrameAddress::from)]
 }
 
-fn message() -> impl Strategy<Value = SignatureMessage> {
-    prop_oneof![
-        Just(SignatureMessage::TransactionHash),
-        any::<[u8; 32]>()
-            .prop_filter("explicit digest must be nonzero", |bytes| bytes.iter().any(|&b| b != 0))
-            .prop_map(|bytes| SignatureMessage::Explicit(B256::from(bytes))),
-    ]
-}
-
 fn bytes() -> impl Strategy<Value = Bytes> {
     prop::collection::vec(any::<u8>(), 0..260).prop_map(Bytes::from)
 }
@@ -51,12 +42,6 @@ fn frame() -> impl Strategy<Value = Frame> {
             )
         },
     )
-}
-
-fn signature() -> impl Strategy<Value = FrameSignature> {
-    (0u8..3, frame_address(), message(), bytes()).prop_map(|(scheme, signer, msg, signature)| {
-        FrameSignature::new(SignatureScheme::try_from(scheme).unwrap(), signer, msg, signature)
-    })
 }
 
 fn fees() -> impl Strategy<Value = TransactionFees> {
@@ -104,36 +89,6 @@ proptest! {
     }
 
     #[test]
-    fn signatures_roundtrip_rlp(signature in signature()) {
-        assert_rlp_roundtrip(signature);
-    }
-
-    #[test]
-    fn mixed_signing_lists_elide_only_transaction_hash_witnesses(
-        signatures in prop::collection::vec(signature(), 0..12)
-    ) {
-        let view = SigningFrameSignatures::new(&signatures);
-        let encoded = alloy_rlp::encode(view);
-        prop_assert_eq!(encoded.len(), view.length());
-        let mut outer = encoded.as_slice();
-        let mut entries = alloy_rlp::Header::decode_bytes(&mut outer, true).unwrap();
-        for signature in &signatures {
-            let mut entry = alloy_rlp::Header::decode_bytes(&mut entries, true).unwrap();
-            prop_assert_eq!(SignatureScheme::decode(&mut entry).unwrap(), signature.scheme);
-            prop_assert_eq!(FrameAddress::decode(&mut entry).unwrap(), signature.signer);
-            prop_assert_eq!(SignatureMessage::decode(&mut entry).unwrap(), signature.msg);
-            if signature.signs_transaction_hash() {
-                prop_assert_eq!(usize::decode(&mut entry).unwrap(), signature.signature.len());
-            } else {
-                prop_assert_eq!(Bytes::decode(&mut entry).unwrap(), signature.signature.clone());
-            }
-            prop_assert!(entry.is_empty());
-        }
-        prop_assert!(entries.is_empty());
-        prop_assert!(outer.is_empty());
-    }
-
-    #[test]
     fn receipts_roundtrip_rlp(payload in receipt_payload()) {
         assert_rlp_roundtrip(payload);
     }
@@ -143,9 +98,6 @@ proptest! {
         let encoded = alloy_rlp::encode(Bytes::from(bytes.clone()));
         if bytes.len() != 20 {
             prop_assert!(FrameAddress::decode(&mut encoded.as_slice()).is_err());
-        }
-        if bytes.len() != 32 || bytes.iter().all(|&b| b == 0) {
-            prop_assert!(SignatureMessage::decode(&mut encoded.as_slice()).is_err());
         }
     }
 }
@@ -170,11 +122,6 @@ proptest! {
     fn frames_and_fees_roundtrip_serde(frame in frame(), fees in fees()) {
         assert_serde_roundtrip(frame);
         assert_serde_roundtrip(fees);
-    }
-
-    #[test]
-    fn signatures_roundtrip_serde(signature in signature()) {
-        assert_serde_roundtrip(signature);
     }
 
     #[test]
