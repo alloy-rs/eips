@@ -56,7 +56,7 @@ pub const SECP256K1_SIGNATURE_LENGTH: usize = 65;
 pub const P256_SIGNATURE_LENGTH: usize = 128;
 
 /// Maximum validation work for public mempool admission.
-pub const MAX_VERIFY_GAS: u64 = 300_000;
+pub const MAX_VERIFY_GAS: u64 = 100_000;
 
 /// Maximum state gas budget across a public-mempool validation prefix.
 pub const MAX_VERIFY_STATE_GAS: u64 = 500_000;
@@ -89,13 +89,13 @@ pub const LEANSPHINCS_PUBLIC_KEY_LENGTH: usize = 32;
 /// Byte length of a leanSPHINCS signature at the draft's pinned EthLib revision.
 pub const LEANSPHINCS_SIGNATURE_LENGTH: usize = 7_740;
 
-/// Provisional Bogotá Devnet 3 claim-only protocol verifier address.
+/// Provisional Hegotá devnet-0 claim-only protocol verifier address.
 pub const SECP256K1_VERIFIER: Address =
     Address::new(hex!("00000000000000000000000000000000000081a1"));
 
-/// Provisional Bogotá Devnet 3 claim-only protocol verifier address.
+/// Provisional Hegotá devnet-0 claim-only protocol verifier address.
 pub const P256_VERIFIER: Address = Address::new(hex!("00000000000000000000000000000000000081a2"));
 
-/// Provisional Bogotá Devnet 3 claim-only protocol verifier address.
+/// Provisional Hegotá devnet-0 claim-only protocol verifier address.
 pub const LEANSPHINCS_VERIFIER: Address =
     Address::new(hex!("00000000000000000000000000000000000081a3"));

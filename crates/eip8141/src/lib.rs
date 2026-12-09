@@ -1,5 +1,7 @@
 //! [EIP-8141] frame types and proof claims.
 //!
+//! These types follow the EIP-8141 revision selected for [Hegotá devnet-0].
+//!
 //! PROOF frames carry an encoded key, message, and witness in their data. A zero message
 //! denotes the canonical transaction signing hash. [`ProofClaim`] borrows the witness;
 //! parsing a claim does not authenticate it. Validate the frame fields and leading proof
@@ -10,6 +12,7 @@
 //! for older fixture formats; proof-frame transactions have no outer signature list.
 //!
 //! [EIP-8141]: https://eips.ethereum.org/EIPS/eip-8141
+//! [Hegotá devnet-0]: https://notes.ethereum.org/@ethpandaops/hegota-devnet-0
 #![cfg_attr(not(feature = "std"), no_std)]
 
 #[allow(unused_imports)]
