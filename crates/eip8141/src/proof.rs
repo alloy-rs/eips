@@ -9,7 +9,8 @@ use alloy_primitives::B256;
 /// authenticate a claim: it is verified only after its verifier call succeeds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ProofClaim<'a> {
-    /// Signer or program key. A valid proof frame requires a nonzero key.
+    /// Signer or program key. For leanSPHINCS this is `keccak256(public_key)`.
+    /// A valid proof frame requires a nonzero key.
     pub key: B256,
     /// Encoded message; zero denotes the canonical signing hash.
     pub msg: B256,
@@ -37,10 +38,20 @@ impl<'a> ProofClaim<'a> {
 /// Returns whether an address is reserved for native proof-frame verification.
 /// Ordinary message calls to these addresses must halt instead of executing code.
 pub const fn is_protocol_verifier(address: alloy_primitives::Address) -> bool {
-    matches!(
-        address,
-        crate::SECP256K1_VERIFIER | crate::P256_VERIFIER | crate::LEANSPHINCS_VERIFIER
-    )
+    protocol_proof_length(address).is_some()
+}
+
+/// Returns the fixed witness length for a protocol verifier, excluding the claim prefix.
+/// Returns `None` for contract verifiers and ordinary precompiles.
+pub const fn protocol_proof_length(address: alloy_primitives::Address) -> Option<usize> {
+    match address {
+        crate::SECP256K1_VERIFIER => Some(crate::SECP256K1_SIGNATURE_LENGTH),
+        crate::P256_VERIFIER => Some(crate::P256_SIGNATURE_LENGTH),
+        crate::LEANSPHINCS_VERIFIER => {
+            Some(crate::LEANSPHINCS_PUBLIC_KEY_LENGTH + crate::LEANSPHINCS_SIGNATURE_LENGTH)
+        }
+        _ => None,
+    }
 }
 
 /// Validates every proof frame and requires them to form a leading prefix.
@@ -72,6 +83,8 @@ mod tests {
 
     #[test]
     fn proof_claim_parsing_and_message_resolution() {
+        assert_eq!(PROOF_CLAIM_LENGTH, 64);
+        assert_eq!(protocol_proof_length(crate::LEANSPHINCS_VERIFIER), Some(5_682));
         assert_eq!(ProofClaim::parse(&[0; 63]), None);
         let frame = proof(0, false);
         let claim = frame.proof().unwrap();

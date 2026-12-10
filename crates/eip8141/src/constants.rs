@@ -83,11 +83,11 @@ pub const PROOF_FLAGS_MASK: u8 = 0;
 /// Byte length of the key and encoded message preceding a proof.
 pub const PROOF_CLAIM_LENGTH: usize = 64;
 
-/// Byte length of a leanSPHINCS public key.
-pub const LEANSPHINCS_PUBLIC_KEY_LENGTH: usize = 32;
+/// Byte length of a leanSPHINCS public key, carried before the signature in the proof.
+pub const LEANSPHINCS_PUBLIC_KEY_LENGTH: usize = 36;
 
-/// Byte length of a leanSPHINCS signature at the draft's pinned EthLib revision.
-pub const LEANSPHINCS_SIGNATURE_LENGTH: usize = 7_740;
+/// Byte length of a leanSPHINCS signature with the leanVM beta.3 parameters.
+pub const LEANSPHINCS_SIGNATURE_LENGTH: usize = 5_646;
 
 /// Provisional Hegotá devnet-0 claim-only protocol verifier address.
 pub const SECP256K1_VERIFIER: Address =
