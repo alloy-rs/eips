@@ -49,14 +49,14 @@ pub const SECP256K1N: U256 =
 pub const SECP256R1N: U256 =
     U256::from_be_bytes(hex!("ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551"));
 
-/// Byte length of a secp256k1 signature entry: `v || r || s`.
+/// Byte length of a secp256k1 protocol proof: `v || r || s`.
 pub const SECP256K1_SIGNATURE_LENGTH: usize = 65;
 
-/// Byte length of a P-256 signature entry: `r || s || qx || qy`.
+/// Byte length of a P-256 protocol proof: `r || s || qx || qy`.
 pub const P256_SIGNATURE_LENGTH: usize = 128;
 
 /// Maximum validation work for public mempool admission.
-pub const MAX_VERIFY_GAS: u64 = 300_000;
+pub const MAX_VERIFY_GAS: u64 = 100_000;
 
 /// Maximum state gas budget across a public-mempool validation prefix.
 pub const MAX_VERIFY_STATE_GAS: u64 = 500_000;
@@ -74,5 +74,28 @@ pub const APPROVE_SCOPE_MASK: u8 = 0x03;
 /// Atomic batch frame flag.
 pub const ATOMIC_BATCH_FLAG: u8 = 0x04;
 
-/// Mask of all currently defined frame flag bits.
+/// Mask of flag bits permitted on ordinary, non-proof frames.
 pub const FRAME_FLAGS_MASK: u8 = APPROVE_SCOPE_MASK | ATOMIC_BATCH_FLAG;
+
+/// Flags permitted on PROOF frames.
+pub const PROOF_FLAGS_MASK: u8 = 0;
+
+/// Byte length of the key and encoded message preceding a proof.
+pub const PROOF_CLAIM_LENGTH: usize = 64;
+
+/// Byte length of a leanSPHINCS public key, carried before the signature in the proof.
+pub const LEANSPHINCS_PUBLIC_KEY_LENGTH: usize = 36;
+
+/// Byte length of a leanSPHINCS signature with the leanVM beta.3 parameters.
+pub const LEANSPHINCS_SIGNATURE_LENGTH: usize = 5_646;
+
+/// Provisional Hegotá devnet-0 claim-only protocol verifier address.
+pub const SECP256K1_VERIFIER: Address =
+    Address::new(hex!("00000000000000000000000000000000000081a1"));
+
+/// Provisional Hegotá devnet-0 claim-only protocol verifier address.
+pub const P256_VERIFIER: Address = Address::new(hex!("00000000000000000000000000000000000081a2"));
+
+/// Provisional Hegotá devnet-0 claim-only protocol verifier address.
+pub const LEANSPHINCS_VERIFIER: Address =
+    Address::new(hex!("00000000000000000000000000000000000081a3"));
