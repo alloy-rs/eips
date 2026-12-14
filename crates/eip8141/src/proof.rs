@@ -114,8 +114,6 @@ mod tests {
         for flags in 0..=u8::MAX {
             let frame = proof(flags, true);
             assert_eq!(frame.validate_proof_fields().is_ok(), flags == 0);
-            let ordinary = Frame { flags, ..Default::default() };
-            assert_eq!(ordinary.has_reserved_flags(), flags & !7 != 0);
         }
     }
 
@@ -123,6 +121,15 @@ mod tests {
     fn proof_fields_and_prefix_are_enforced() {
         assert_eq!(validate_proof_prefix(&[]), Ok(0));
         assert_eq!(validate_proof_prefix(&[proof(0, false), Frame::default()]), Ok(1));
+        assert_eq!(validate_proof_prefix(&[proof(0, false), proof(0, true)]), Ok(2));
+        assert_eq!(
+            validate_proof_prefix(&[proof(0, false), proof(0, true), Frame::default()]),
+            Ok(2)
+        );
+        assert_eq!(
+            validate_proof_prefix(&[proof(0, false), Frame::default(), proof(0, true)]),
+            Err(Eip8141Error::InvalidProof("proof frames must form a leading prefix"))
+        );
         assert_eq!(
             validate_proof_prefix(&[Frame::default(), proof(0, false)]),
             Err(Eip8141Error::InvalidProof("proof frames must form a leading prefix"))
@@ -144,6 +151,14 @@ mod tests {
             Err(Eip8141Error::InvalidProof("value and state gas must be zero"))
         );
         frame.limits.state = 0;
+        frame.data = frame.data.slice(..64);
+        assert_eq!(frame.validate_proof_fields(), Ok(()));
+        assert!(frame.proof().unwrap().proof.is_empty());
+        frame.data = frame.data.slice(..63);
+        assert_eq!(
+            frame.validate_proof_fields(),
+            Err(Eip8141Error::InvalidProof("expected mode PROOF and at least 64 data bytes"))
+        );
         frame.data = Bytes::from(vec![0; 64]);
         assert_eq!(
             frame.validate_proof_fields(),

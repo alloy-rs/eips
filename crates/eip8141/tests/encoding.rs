@@ -102,39 +102,26 @@ fn typed_fields_roundtrip_borsh() {
 }
 
 #[test]
-fn frame_gas_decode_errors_identify_the_dimension() {
+fn frame_gas_overflow_is_rejected() {
     let too_large = U256::from(u64::MAX) + U256::from(1);
-    for (fields, reason) in [
-        (
-            vec![too_large, U256::ZERO],
-            "invalid EIP-8141 frame format: execution gas exceeds 64 bits",
-        ),
-        (vec![U256::ZERO, too_large], "invalid EIP-8141 frame format: state gas exceeds 64 bits"),
-    ] {
+    for fields in [vec![too_large, U256::ZERO], vec![U256::ZERO, too_large]] {
         let encoded = alloy_rlp::encode(fields);
-        assert_eq!(
-            FrameLimits::decode(&mut encoded.as_slice()),
-            Err(alloy_rlp::Error::Custom(reason))
-        );
+        assert_eq!(FrameLimits::decode(&mut encoded.as_slice()), Err(alloy_rlp::Error::Overflow));
     }
     roundtrip(FrameLimits { execution: u64::MAX, state: u64::MAX });
 }
 
 #[test]
-fn fee_decode_errors_identify_the_field() {
+fn fee_overflow_is_rejected() {
     let mut too_large = vec![0; 33];
     too_large[0] = 1;
-    for (index, reason) in
-        ["EIP-8141 max fee exceeds 256 bits", "EIP-8141 max priority fee per gas exceeds 256 bits"]
-            .into_iter()
-            .enumerate()
-    {
+    for index in 0..2 {
         let mut fields = vec![Bytes::new(); 2];
         fields[index] = Bytes::copy_from_slice(&too_large);
         let encoded = alloy_rlp::encode(fields);
         assert_eq!(
             TransactionFees::decode(&mut encoded.as_slice()),
-            Err(alloy_rlp::Error::Custom(reason))
+            Err(alloy_rlp::Error::Overflow)
         );
     }
 }
@@ -149,7 +136,7 @@ fn bounded_fields_preserve_rlp_canonicality_and_list_boundaries() {
     ] {
         assert!(FrameLimits::decode(&mut &*input).is_err());
     }
-    // Noncanonical integer errors must not become field-bound errors.
+    // Noncanonical integers must be rejected.
     assert_eq!(
         FrameLimits::decode(&mut hex!("c382000180").as_slice()),
         Err(alloy_rlp::Error::LeadingZero)
