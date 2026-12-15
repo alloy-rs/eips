@@ -16,7 +16,7 @@ fn roundtrip<T: Serialize + DeserializeOwned + PartialEq + core::fmt::Debug>(val
 
 #[test]
 fn discriminants_use_quantities() {
-    for (i, mode) in [FrameMode::Default, FrameMode::Verify, FrameMode::Sender, FrameMode::Assert]
+    for (i, mode) in [FrameMode::Default, FrameMode::Verify, FrameMode::Sender, FrameMode::Proof]
         .into_iter()
         .enumerate()
     {
@@ -27,13 +27,6 @@ fn discriminants_use_quantities() {
         .enumerate()
     {
         assert_eq!(roundtrip(status), json!(format!("0x{i:x}")));
-    }
-    for (i, scheme) in
-        [SignatureScheme::Arbitrary, SignatureScheme::Secp256k1, SignatureScheme::P256]
-            .into_iter()
-            .enumerate()
-    {
-        assert_eq!(roundtrip(scheme), json!(format!("0x{i:x}")));
     }
     for (i, scope) in [
         ApprovalScope::None,
@@ -46,13 +39,11 @@ fn discriminants_use_quantities() {
     {
         assert_eq!(roundtrip(scope), json!(format!("0x{i:x}")));
     }
-    for value in [json!("0x4"), json!("0xff"), json!("0x100"), json!("Verify")] {
+    for value in [json!("0x4"), json!("0x5"), json!("0xff"), json!("0x100"), json!("Verify")] {
         assert!(serde_json::from_value::<FrameMode>(value.clone()).is_err());
-        assert!(serde_json::from_value::<FrameStatus>(value.clone()).is_err());
-        assert!(serde_json::from_value::<SignatureScheme>(value).is_err());
+        assert!(serde_json::from_value::<FrameStatus>(value).is_err());
     }
     assert!(serde_json::from_value::<FrameStatus>(json!("0x3")).is_err());
-    assert!(serde_json::from_value::<SignatureScheme>(json!("0x3")).is_err());
     assert!(serde_json::from_value::<ApprovalScope>(json!("0x4")).is_err());
 }
 
@@ -109,58 +100,21 @@ fn receipt_and_fee_json_fixtures() {
 }
 
 #[test]
-fn optional_addresses_and_messages_use_byte_strings() {
+fn optional_addresses_use_byte_strings() {
     assert_eq!(roundtrip(FrameAddress::Empty), json!("0x"));
     assert_eq!(roundtrip(FrameAddress::from(Address::ZERO)), json!(Address::ZERO));
     assert_eq!(
         roundtrip(FrameAddress::from(Address::repeat_byte(1))),
         json!(Address::repeat_byte(1))
     );
-    assert_eq!(roundtrip(SignatureMessage::TransactionHash), json!("0x"));
-    assert_eq!(
-        roundtrip(SignatureMessage::Explicit(B256::repeat_byte(1))),
-        json!(B256::repeat_byte(1))
-    );
     for empty in [json!(null), json!(""), json!([])] {
-        assert_eq!(
-            serde_json::from_value::<FrameAddress>(empty.clone()).unwrap(),
-            FrameAddress::Empty
-        );
-        assert_eq!(
-            serde_json::from_value::<SignatureMessage>(empty).unwrap(),
-            SignatureMessage::TransactionHash
-        );
+        assert_eq!(serde_json::from_value::<FrameAddress>(empty).unwrap(), FrameAddress::Empty);
     }
     assert!(serde_json::from_value::<FrameAddress>(json!(vec![1; 20])).is_ok());
-    assert!(serde_json::from_value::<SignatureMessage>(json!(vec![1; 32])).is_ok());
     for size in [1, 19, 21, 31, 33] {
         let bytes = Bytes::from(vec![1; size]);
         assert!(serde_json::from_value::<FrameAddress>(json!(bytes)).is_err());
-        assert!(serde_json::from_value::<SignatureMessage>(json!(bytes)).is_err());
         assert!(serde_json::from_value::<FrameAddress>(json!(vec![1; size])).is_err());
-    }
-    assert!(serde_json::from_value::<SignatureMessage>(json!(B256::ZERO)).is_err());
-    assert!(serde_json::to_value(SignatureMessage::Explicit(B256::ZERO)).is_err());
-    assert!(
-        serde_json::from_value::<SignatureMessage>(json!({"Explicit":B256::repeat_byte(1)}))
-            .is_err()
-    );
-}
-
-#[test]
-fn signature_message_matches_entry_representation() {
-    for msg in [SignatureMessage::TransactionHash, SignatureMessage::Explicit(B256::repeat_byte(1))]
-    {
-        let signature = FrameSignature::new(
-            SignatureScheme::Arbitrary,
-            FrameAddress::Empty,
-            msg,
-            Bytes::from_static(&[1, 2]),
-        );
-        let value = roundtrip(signature);
-        assert_eq!(value["scheme"], json!("0x0"));
-        assert_eq!(value["signer"], json!("0x"));
-        assert_eq!(value["msg"], serde_json::to_value(msg).unwrap());
     }
 }
 
