@@ -8,6 +8,9 @@
 //! Frame discriminants are decoded independently of fork activation. Consumers must select
 //! the active protocol before executing them.
 //!
+//! The `serde` feature encodes protocol discriminants and gas counters as hex quantities, and
+//! optional addresses as hex byte strings (the empty value is `"0x"`).
+//!
 //! [EIP-8141]: https://eips.ethereum.org/EIPS/eip-8141
 #![cfg_attr(not(feature = "std"), no_std)]
 

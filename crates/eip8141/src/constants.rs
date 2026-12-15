@@ -36,7 +36,7 @@ pub const FRAME_TX_FLOOR_GAS_PER_BYTE: u64 = 4 * FRAME_TX_TOTAL_COST_FLOOR_PER_T
 pub const ENTRY_POINT: Address = Address::new(hex!("00000000000000000000000000000000000000aa"));
 
 /// Address of the canonical expiry verifier, deployed as an ordinary contract.
-pub const EXPIRY_VERIFIER: Address = Address::new(hex!("81413f0cf12e9b6a49b1d0439e081c577d57ffff"));
+pub const EXPIRY_VERIFIER: Address = Address::new(hex!("81413f0cF12e9b6a49B1D0439E081c577D57FfFf"));
 
 /// Calldata length, in bytes, for expiry verifier frames.
 pub const EXPIRY_DATA_LENGTH: usize = 8;
@@ -85,11 +85,11 @@ pub const LEANSPHINCS_PUBLIC_KEY_LENGTH: usize = 36;
 /// Byte length of a leanSPHINCS signature with the leanVM beta.3 parameters.
 pub const LEANSPHINCS_SIGNATURE_LENGTH: usize = 5_646;
 
-/// Provisional Hegotá devnet-0 claim-only protocol verifier address.
+/// Provisional Hegotá devnet-0 address of the claim-only secp256k1 protocol verifier.
 pub const SECP256K1_VERIFIER: Address =
     Address::new(hex!("00000000000000000000000000000000000081a1"));
 
-/// Provisional Hegotá devnet-0 claim-only protocol verifier address.
+/// Provisional Hegotá devnet-0 address of the claim-only leanSPHINCS protocol verifier.
 pub const LEANSPHINCS_VERIFIER: Address =
     Address::new(hex!("00000000000000000000000000000000000081a3"));
 

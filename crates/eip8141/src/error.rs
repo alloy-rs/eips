@@ -36,6 +36,11 @@ impl Eip8141Error {
         matches!(self, Self::InvalidStatus(_))
     }
 
+    /// Returns true if this is [`Self::InvalidProof`].
+    pub const fn is_invalid_proof(self) -> bool {
+        matches!(self, Self::InvalidProof(_))
+    }
+
     /// Returns true if this is [`Self::InvalidAddressLength`].
     pub const fn is_invalid_address_length(self) -> bool {
         matches!(self, Self::InvalidAddressLength(_))

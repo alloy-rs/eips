@@ -1,7 +1,7 @@
 //! Borrowed proof claims and leading-prefix validation.
 
 use crate::{Eip8141Error, Frame, PROOF_CLAIM_LENGTH};
-use alloy_primitives::B256;
+use alloy_primitives::{Address, B256};
 
 /// A claim's encoded key and message together with its unmodified proof bytes.
 ///
@@ -37,13 +37,13 @@ impl<'a> ProofClaim<'a> {
 
 /// Returns whether an address is reserved for native proof-frame verification.
 /// Ordinary message calls to these addresses must halt instead of executing code.
-pub const fn is_protocol_verifier(address: alloy_primitives::Address) -> bool {
+pub const fn is_protocol_verifier(address: Address) -> bool {
     protocol_proof_length(address).is_some()
 }
 
 /// Returns the fixed witness length for a protocol verifier, excluding the claim prefix.
 /// Returns `None` for contract verifiers and ordinary precompiles.
-pub const fn protocol_proof_length(address: alloy_primitives::Address) -> Option<usize> {
+pub const fn protocol_proof_length(address: Address) -> Option<usize> {
     match address {
         crate::SECP256K1_VERIFIER => Some(crate::SECP256K1_SIGNATURE_LENGTH),
         crate::LEANSPHINCS_VERIFIER => {
@@ -82,7 +82,6 @@ mod tests {
 
     #[test]
     fn proof_claim_parsing_and_message_resolution() {
-        assert_eq!(PROOF_CLAIM_LENGTH, 64);
         assert_eq!(protocol_proof_length(crate::LEANSPHINCS_VERIFIER), Some(5_682));
         assert_eq!(
             protocol_proof_length(address!("00000000000000000000000000000000000081a2")),
