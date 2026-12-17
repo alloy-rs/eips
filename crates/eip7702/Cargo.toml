@@ -2,12 +2,11 @@
 name = "alloy-eip7702"
 description = "Implementation of EIP-7702 type definitions"
 
-version = "0.6.3"
+version = "0.6.4"
 edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
-homepage.workspace = true
 repository.workspace = true
 
 [package.metadata.docs.rs]
