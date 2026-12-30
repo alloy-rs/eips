@@ -293,23 +293,24 @@ impl Deref for SignedAuthorization {
 #[cfg(all(any(test, feature = "arbitrary"), feature = "k256"))]
 impl<'a> arbitrary::Arbitrary<'a> for SignedAuthorization {
     fn arbitrary(u: &mut arbitrary::Unstructured<'a>) -> arbitrary::Result<Self> {
-        use k256::{
-            NonZeroScalar,
-            ecdsa::{SigningKey, signature::hazmat::PrehashSigner},
-        };
+        use k256::{ecdsa::SigningKey, elliptic_curve::Generate};
         use rand::{SeedableRng, rngs::StdRng};
 
         let rng_seed = u.arbitrary::<[u8; 32]>()?;
         let mut rand_gen = StdRng::from_seed(rng_seed);
-        let signing_key: SigningKey = NonZeroScalar::random(&mut rand_gen).into();
+        let signing_key = SigningKey::generate_from_rng(&mut rand_gen);
 
         let inner = u.arbitrary::<Authorization>()?;
         let signature_hash = inner.signature_hash();
 
-        let (recoverable_sig, recovery_id) =
-            signing_key.sign_prehash(signature_hash.as_ref()).unwrap();
-        let signature =
-            Signature::from_signature_and_parity(recoverable_sig, recovery_id.is_y_odd());
+        let (sig, recovery_id) = signing_key.sign_prehash_recoverable(signature_hash.as_ref());
+        // Keep the generator independent of the k256 version used by alloy-primitives.
+        let (r, s) = sig.split_bytes();
+        let signature = Signature::from_scalars_and_parity(
+            B256::from_slice(&r),
+            B256::from_slice(&s),
+            recovery_id.is_y_odd(),
+        );
 
         Ok(inner.into_signed(signature))
     }
@@ -510,7 +511,7 @@ pub(super) mod serde_bincode_compat {
     #[cfg(all(test, feature = "k256"))]
     mod tests {
         use arbitrary::Arbitrary;
-        use rand::Rng;
+        use rand::RngExt;
         use serde::{Deserialize, Serialize};
         use serde_with::serde_as;
 
@@ -526,7 +527,7 @@ pub(super) mod serde_bincode_compat {
             }
 
             let mut bytes = [0u8; 1024];
-            rand::thread_rng().fill(bytes.as_mut_slice());
+            rand::rng().fill(bytes.as_mut_slice());
             let data = Data {
                 authorization: SignedAuthorization::arbitrary(&mut arbitrary::Unstructured::new(
                     &bytes,
@@ -641,12 +642,22 @@ mod tests {
     #[test]
     fn test_arbitrary_auth() {
         use arbitrary::Arbitrary;
-        let mut unstructured = arbitrary::Unstructured::new(b"unstructured auth");
-        // try this multiple times
-        let _auth = SignedAuthorization::arbitrary(&mut unstructured).unwrap();
-        let _auth = SignedAuthorization::arbitrary(&mut unstructured).unwrap();
-        let _auth = SignedAuthorization::arbitrary(&mut unstructured).unwrap();
-        let _auth = SignedAuthorization::arbitrary(&mut unstructured).unwrap();
+        use k256::{ecdsa::SigningKey, elliptic_curve::Generate};
+        use rand::{SeedableRng, rngs::StdRng};
+
+        for seed in 0..4 {
+            let input = [seed; 128];
+            let mut unstructured = arbitrary::Unstructured::new(&input);
+            let auth = SignedAuthorization::arbitrary(&mut unstructured).unwrap();
+
+            // The first 32 input bytes seed the generator. Verify the actual authority,
+            // since a flipped parity bit can still recover a different valid address.
+            let mut rng = StdRng::from_seed([seed; 32]);
+            let key = SigningKey::generate_from_rng(&mut rng);
+            let public = key.verifying_key().to_sec1_point(false);
+            let expected = Address::from_raw_public_key(&public.as_bytes()[1..]);
+            assert_eq!(auth.recover_authority().unwrap(), expected);
+        }
     }
 
     #[test]
